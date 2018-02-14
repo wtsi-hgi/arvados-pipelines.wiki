@@ -12,14 +12,51 @@ If there are more dependencies, such as R packages or Python packages we create 
 
 There are examples of both methods in our CWL codebase.
 
-## Handling secondary files 
-### Necessary secondary files
-Specify these in the CWL file, [docs](http://www.commonwl.org/v1.0/CommandLineTool.html#File)
-Example in ....cwl/tools/gatk-4.0GenomicsDBImport.cwl
+## Secondary files 
+Sometimes, CWL tools take a file, where another file needs to be included (e.g. an index or dict file). CWL has a way to specify in inputs that a file should be included with other files using the secondaryFiles attribute e.g.:
+```yaml
+library_cram:
+  class: File
+  path: ./cwl-example-data/chr22_cwl_test_1.cram
+  secondaryFiles:
+    - class: File
+      path: ./cwl-example-data/chr22_cwl_test_1.cram.crai
+```
+If the secondary file that you want is generated in another step, you need to use javascript to patch the CWL data structure describing the file. This has been implemented as a CWL tool in the [combine_files](https://github.com/wtsi-hgi/arvados-pipelines/blob/449cd07a411823d2af8a87106d769a911712cfe9/cwl/expression-tools/combine_files.cwl) CWL tool, in arvados-pipelines e.g. (in [cram_get_fasta.cwl](https://github.com/wtsi-hgi/arvados-pipelines/blob/master/cwl/workflows/cram-get-fasta.cwl)):
+```cwl
+  - id: samtools_fastaref
+    run: ../tools/samtools/samtools-fastaref.cwl
+    in:
+      ref_path_dir: samtools_seq_cache_populate/ref_cache
+      output_file_name:
+        default: "reference.fa"
+      input: input_cram
+    out: [reference_fasta]
 
-### Optional secondary files 
-(eg input a file, with an index file if one exists)
-Specify these in the yaml inputs file
+  - id: samtools_faidx
+    run: ../tools/samtools/samtools-faidx.cwl
+    in:
+      fasta: samtools_fastaref/reference_fasta
+    out: [fasta_index]
+
+  - id: samtools_dict
+    run: ../tools/samtools/samtools-dict.cwl
+    in:
+      output:
+        default: "reference.dict"
+      fasta: samtools_fastaref/reference_fasta
+    out: [fasta_dict]
+
+  - id: combine_reference_files
+    in:
+      main_file: samtools_fastaref/reference_fasta
+      secondary_files:
+        - samtools_faidx/fasta_index
+        - samtools_dict/fasta_dict
+    out:
+      [file_with_secondary_files]
+    run: ../expression-tools/combine_files.cwl
+``` 
 
 ## Writing output to files
 ### If the script in the tool outputs to stdout

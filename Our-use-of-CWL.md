@@ -56,7 +56,9 @@ If the secondary file that you want is generated in another step, you need to us
     out:
       [file_with_secondary_files]
     run: ../expression-tools/combine_files.cwl
-``` 
+```
+
+CWL also has a way to verify that a file has secondary files in inputs and outputs from a tool/workflow 
 
 ## Writing output to files
 ### If the script in the tool outputs to stdout

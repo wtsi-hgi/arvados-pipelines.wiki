@@ -63,3 +63,20 @@ CWL also has a way to verify that a file has secondary files in inputs and outpu
 ## Writing output to files
 ### If the script in the tool outputs to stdout
 ### If the script writes to a file
+
+## Configuring visual studio code for CWL
+- Install YAML syntax support (e.g. https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
+- Configure vscode to associate cwl files with a yaml editor. To do this, open the command pallet (<kbd>ctrl/cmd-shift-p</kbd>),  type in `Open user settings` and add the following to the user settings file:
+```json
+    "files.associations": {
+        "*.cwl": "yaml"
+    }
+```
+- To add a task to validate a CWL file on save, add https://gist.github.com/ThomasHickman/8e0345d410383f7c0c5d895c9efe6c72 to `<PROJECT_DIR>/vscode/tasks`. You can also configure to run this on save by adding the following to keybindings.json (Command Pallet > Open Keyboard Shortcuts file):
+```json
+{
+    "key": "cmd+s",
+    "command": "workbench.action.tasks.build",
+    "when": "editorTextFocus && editorLangId == 'yaml'"
+}
+```

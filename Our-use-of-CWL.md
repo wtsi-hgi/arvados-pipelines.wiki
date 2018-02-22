@@ -61,8 +61,20 @@ If the secondary file that you want is generated in another step, you need to us
 CWL also has a way to verify that a file has secondary files in inputs and outputs from a tool/workflow (look (here)[http://www.commonwl.org/v1.0/Workflow.html#WorkflowOutputParameter]. This does not move the secondary file around with the input, but verifies that a secondary file exists with the input.
 
 ## Writing output to files
-### If the script in the tool outputs to stdout
+### If the script in the tool outputs to stdout, there is syntax to write it to a file.
+**Example**, where there was an input called outputfile (the file to write) and an output called stats:
+
+```
+ stdout: $(inputs.outputfile)
+     
+ outputs:
+  stats:
+    type: stdout 
+```
+ 
+
 ### If the script writes to a file
+
 
 ## Configuring visual studio code for CWL
 - Install YAML syntax support (e.g. https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)

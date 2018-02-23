@@ -4,9 +4,17 @@ These notes are a work in progress! They reflect our use of CWL and other ways o
 CWL specifies tools which are linked into workflows. A tool is a single step which takes inputs, does some processing, and produces outputs. A workflow is a series of steps. Workflows can be built from sub-workflows. There can be branching and 'scattering' meaning apply the same tool in parallel to a set of inputs.
 
 ## Running a script or program in a CWL tool.
-The individual steps (tools) run in Docker containers. It is important for reliability and reproducibility that we use well defined containers. Normally for us that means that they are from our own [mercury docker hub](https://hub.docker.com/u/mercury/)
+The individual steps (tools) run in Docker containers. It is important for reliability and reproducibility that we use well defined containers. 
 
-If the tool involves a shell script calling a function from samtools, bcftools or similar and doing some processing, the generic mercury docker image for the correct version of samtools or bcftools can be used, and the script read in as an input file. 
+## Guidelines for docker images
+1. Images need to be tagged and in CWL referenced by their tags. Tagged docker images should always refer to the same image on docker hub.
+2. Docker images need to be of minimal size - normally this involves making sure all `RUN` commands that should be cached are squashed into one command, and unneeded things are removed from docker images. Using alpine linux is good as a base image for docker images - it is smaller than all other bases and should be used when possible (it sometimes cannot be, as it can have problems (e.g. no correct `glibc`, a problem in building the gatk image))
+
+To fulfil these requirements, it is best to either make our own docker image using the [mercury docker hub](https://hub.docker.com/u/mercury/) account or use a top level docker image (e.g. openjdk, alpine, bash, python ...)
+
+## Granularity of docker images
+
+If a tool involves invoking a shell script calling a function from samtools, bcftools or similar and doing some processing, a generic docker image for the correct version of samtools or bcftools can be used, and the script read in as an input file (as documented [here](https://doc.arvados.org/user/cwl/cwl-style.html))
 
 If there are more dependencies, such as R packages or Python packages we create a new docker image that includes the script and all dependencies, and it is automatically uploaded to mercury.
 

@@ -1,6 +1,8 @@
 The Arvados pipelines use CWL to describe tools and workflows.
 
-[Official CWL Documentation](http://www.commonwl.org/)
+[CWL CommandLineTools documentation](http://www.commonwl.org/v1.0/CommandLineTool.html/)
+
+[CWL Workflow documentation](http://www.commonwl.org/v1.0/Workflow.html/)
 
 [Tutorial](http://www.commonwl.org/user_guide/)
 
